@@ -66,7 +66,7 @@
     var g = document.createElement('div');
     g.className = 'lz-gate';
     g.innerHTML = '<form class="lz-card" id="lz-form"><h1>Lolla <span>2027</span></h1>' +
-      '<p>Entra pra ver o seu planner, o roteiro, as compras e os seus docs. Tudo sincroniza entre celular e computador.</p>' +
+      '<p>Digita a senha uma vez e esse aparelho fica lembrado por 1 ano.</p>' +
       '<input type="text" name="username" value="isa" autocomplete="username" hidden>' +
       '<label>Senha<input id="lz-senha" type="password" autocomplete="current-password" required></label>' +
       '<div class="row"><button type="submit" class="main">Entrar</button></div>' +
