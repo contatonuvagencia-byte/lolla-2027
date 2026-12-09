@@ -101,7 +101,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 .tips{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 .foot{color:var(--muted);font-size:12px;text-align:center}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
 <script src="assets/lolla.js"></script>
 </head>
 <body>
@@ -112,7 +112,7 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
     <p class="eyebrow">São Paulo · 19 a 22 de março de 2027</p>
     <h1>Roteiro <span>SP solo</span></h1>
     <p class="sub">Quatro dias com base em Pinheiros, o bairro mais gostoso de andar a pé em SP, lugares bonitos sem gastar horrores e uma noite inteira de The Neighbourhood no meio.</p>
-    <div class="facts"><span class="fact">Ingresso garantido: domingo 21</span><span class="fact">Base: Golden Tower Pinheiros</span><span class="fact">Café da manhã incluso</span><span class="fact">Uber ou trem pro Autódromo</span><span class="fact">Voo pra Congonhas</span></div>
+    <div class="facts"><span class="fact">Ingresso garantido: domingo 21</span><span class="fact">Base: Golden Tower Pinheiros</span><span class="fact">Café da manhã incluso</span><span class="fact">Uber ou trem pro Autódromo</span><span class="fact">Gol: chega sex 11h35, volta seg 12h35</span></div>
   </header>
 
   <section class="switch" aria-label="Escolher a versão do roteiro">
@@ -185,8 +185,10 @@ function pe(txt){return {m:'pe',v:0,txt:txt}}
 function dayCost(plan){var t=0,u=0,n=0;plan.stops.forEach(function(x){if(!x.go)return;if(x.go.m==='trem'){t+=x.go.v;n++}if(x.go.m==='uber')u+=x.go.v});return {t:t,u:u,n:n}}
 var brl=function(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 
-var arrival={title:'Chegada e noite no shopping',sub:'Check-in, um respiro e a primeira noite num shopping gigante.',stops:[
-  s('15:30','hotel','Check-in, banho e descanso. O café da manhã já vem com o hotel, então nada de mercadinho.','',false,false,uber(45,'Uber de Congonhas, uns 30 min')),
+var arrival={title:'Chegada, almoço e noite no shopping',sub:'Voo pousa 11h35. Deixa a mala no hotel, almoça por Pinheiros e faz o check-in às 14h.',stops:[
+  s('12:15','hotel','Deixa a mala na recepção. O check-in é a partir das 14h.','',false,false,uber(45,'Uber de Congonhas, uns 30 min')),
+  s('12:30','mercado','Primeiro almoço em SP, no mercado do bairro.','R$ 60 a 90',false,false,pe('5 min a pé')),
+  s('14:00','hotel','Check-in, banho e um cochilo. O café da manhã já vem com o hotel.','',false,false,pe('5 min a pé')),
   s('18:00','ibira','Um dos maiores shoppings de SP: vitrine, Sephora, livraria e jantar. Escolhe uma das opções abaixo.','R$ 50 a 90',false,false,uber(28,'Uber, uns 20 min')),
   s('21:30','hotel','Volta pro hotel. À noite, sempre porta a porta.','',false,false,uber(28,'Uber, uns 20 min'))
 ]};
@@ -206,23 +208,17 @@ function lolla(viaTrem){return {title:'Dia do Lolla',sub:viaTrem?'Ida de trem, q
   s('13:00','interlagos','Chega cedo, fila menor e lugar bom.','',false,true,viaTrem?trem('Linha 9 da Estação Pinheiros até a Autódromo, direto e sem baldeação, uns 35 min. A estação fica uns 10 min a pé do hotel'):uber(60,'Uber, uns 40 min. Sai cedo que perto do Autódromo trava')),
   s('Noite','hotel','The Neighbourhood! Na saída a dinâmica explode, então espera uns 40 min antes de chamar o carro ou caminha um pouco pra longe do portão.','',false,true,uber(110,'Uber, uns 40 min. Pode passar disso se a dinâmica estiver alta'))
 ]}}
-var bye={title:'Shopping e despedida',sub:'Segunda muita coisa fecha, mas shopping não. Último rolê e aeroporto.',stops:[
-  s('08:30','hotel','Café da manhã e checkout. Confirma o horário de saída com o hotel.','Incluso',true),
-  s('10:30','morumbi','Shopping grandão, com marca de tudo e restaurante bom pro último almoço. Leva a mala de mão junto e escolhe abaixo.','R$ 50 a 90',false,false,uber(25,'Uber com a mala, uns 20 min')),
-  s('14:00','congonhas','Direto pro aeroporto.','',false,false,uber(30,'Uber pra Congonhas, uns 20 min'))
+var bye={title:'Despedida sem correria',sub:'Voo às 12h35. Dá pra dormir até mais tarde depois do Lolla.',stops:[
+  s('09:00','hotel','Café da manhã do hotel com calma e mala fechada.','Incluso',true),
+  s('10:45','hotel','Checkout e Uber pro aeroporto. Segunda de manhã tem trânsito, então não deixa pra depois.','',false,false),
+  s('11:30','congonhas','Embarque do Gol 1310 às 12h35. Chega em Confins 13h50.','',false,false,uber(35,'Uber pra Congonhas, uns 30 a 45 min'))
 ]};
 
-arrival.stops[1].opts=[
+arrival.stops[3].opts=[
   {n:'Ital’in House',v:'Massa caseira na praça de alimentação, nota 4,7. Box de massa + bebida baratinho e cannoli de sobremesa.',p:'R$ 35 a 50',tag:'Econômico'},
   {n:'Andiamo Ristorante',v:'Italiano clássico e aconchegante, com pratos que dão pra dois. Ótimo custo-benefício.',p:'R$ 70 a 110',tag:'Favorito'},
   {n:'Mercato San Vincenzo',v:'Ambiente lindo e elegante, nota 4,8. O nhoque di mare é o queridinho.',p:'R$ 90 a 140',tag:'Pra se mimar'},
   {n:'Ibiza',v:'Comida brasileira caprichada, parmegiana e carnes macias, atendimento rápido.',p:'R$ 50 a 80',tag:'Comida de casa'}
-];
-bye.stops[1].opts=[
-  {n:'Zucco Cucina',v:'Italiano nota 4,8, e todo prato vem com buffet de saladas e entradas liberado.',p:'R$ 80 a 130',tag:'Favorito'},
-  {n:'Da Marino',v:'Italiano elegante, nota 4,8, com massa e sobremesa elogiadíssimas.',p:'R$ 90 a 150',tag:'Pra se mimar'},
-  {n:'Brasserie Margaux',v:'Rooftop com cara de bistrô parisiense, o mais bonito do shopping. Rende foto, mas o serviço pode demorar.',p:'R$ 100 a 180',tag:'Mais bonito'},
-  {n:'Praça de alimentação',v:'Se a grana apertar no último dia, tem de tudo e resolve rapidinho.',p:'R$ 30 a 50',tag:'Econômico'}
 ];
 var DAYS={
   uber:[['Sex','19',arrival],['Sáb','20',sab],['Dom','21',lolla(false)],['Seg','22',bye]],
