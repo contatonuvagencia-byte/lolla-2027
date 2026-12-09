@@ -1,10 +1,16 @@
-/* Lolla 2027: login, menu e salvamento no Supabase, compartilhado pelas 3 páginas. */
+/* Lolla 2027: login, menu e salvamento no servidor, compartilhado pelas páginas. */
 (function () {
-  var SUPABASE_URL = 'https://qtdhrjfiwskhgkncmeml.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_qUH-lYT03iy0FW8S-km98g_faj93gU0';
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true }
-  });
+  function api(acao, dados, extra) {
+    var url = 'api.php?acao=' + acao + (extra || '');
+    var op = { credentials: 'same-origin', headers: {} };
+    if (dados !== undefined) { op.method = 'POST'; op.headers['Content-Type'] = 'application/json'; op.body = JSON.stringify(dados); }
+    return fetch(url, op).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.erro || ('HTTP ' + r.status)); e.status = r.status; e.codigo = j.erro; throw e; }
+        return j;
+      });
+    });
+  }
 
   var PAGES = [
     { href: 'index.html', id: 'planner', label: 'Planner' },
@@ -50,7 +56,7 @@
       '<button type="button" id="lz-sair">Sair</button></div>';
     document.body.insertBefore(el, document.body.firstChild);
     document.getElementById('lz-sair').onclick = function () {
-      sb.auth.signOut().then(function () { location.reload(); });
+      api('sair').then(function () { location.reload(); });
     };
   }
 
@@ -61,59 +67,38 @@
     g.className = 'lz-gate';
     g.innerHTML = '<form class="lz-card" id="lz-form"><h1>Lolla <span>2027</span></h1>' +
       '<p>Entra pra ver o seu planner, o roteiro, as compras e os seus docs. Tudo sincroniza entre celular e computador.</p>' +
-      '<label>E-mail<input id="lz-email" type="email" autocomplete="email" required></label>' +
-      '<label>Senha<input id="lz-senha" type="password" autocomplete="current-password" minlength="6" required></label>' +
-      '<div class="row"><button type="submit" class="main">Entrar</button><button type="button" id="lz-criar">Criar conta</button></div>' +
+      '<input type="text" name="username" value="isa" autocomplete="username" hidden>' +
+      '<label>Senha<input id="lz-senha" type="password" autocomplete="current-password" required></label>' +
+      '<div class="row"><button type="submit" class="main">Entrar</button></div>' +
       '<p class="lz-msg" id="lz-msg" aria-live="polite"></p></form>';
     document.body.appendChild(g);
     var msg = function (t) { document.getElementById('lz-msg').textContent = t; };
-    var creds = function () {
-      return { email: document.getElementById('lz-email').value.trim(), password: document.getElementById('lz-senha').value };
-    };
     document.getElementById('lz-form').onsubmit = function (e) {
       e.preventDefault();
       msg('Entrando...');
-      sb.auth.signInWithPassword(creds()).then(function (r) {
-        if (r.error) {
-          msg(/confirm/i.test(r.error.message) ? 'Falta confirmar o e-mail. Abre o link que chegou na sua caixa de entrada.' : 'E-mail ou senha errados.');
-          return;
-        }
-        g.remove(); if (app) app.hidden = false; onIn(r.data.user);
-      });
-    };
-    document.getElementById('lz-criar').onclick = function () {
-      var c = creds();
-      if (!c.email || c.password.length < 6) { msg('Coloca o e-mail e uma senha com pelo menos 6 caracteres.'); return; }
-      msg('Criando a conta...');
-      sb.auth.signUp({ email: c.email, password: c.password, options: { emailRedirectTo: location.href.split('#')[0] } }).then(function (r) {
-        if (r.error) { msg('Não deu pra criar: ' + r.error.message); return; }
-        if (r.data.session) { g.remove(); if (app) app.hidden = false; onIn(r.data.user); return; }
-        msg('Conta criada! Confirma pelo link que chegou no seu e-mail e depois entra aqui.');
+      api('entrar', { senha: document.getElementById('lz-senha').value }).then(function () {
+        g.remove(); if (app) app.hidden = false; onIn();
+      }).catch(function (err) {
+        msg(err.codigo === 'senha' ? 'Senha errada.' : err.codigo === 'setup' ? 'O site ainda não foi configurado.' : 'Não deu pra entrar, tenta de novo.');
       });
     };
   }
 
   window.Lolla = {
-    sb: sb,
+    api: api,
     /* Carrega os dados da página; chama ready(dados ou null) depois do login. */
     boot: function (pagina, ready) {
       addStyle();
-      sb.auth.getSession().then(function (r) {
-        var start = function () {
-          nav(pagina);
-          sb.from('lolla_state').select('dados').eq('pagina', pagina).maybeSingle().then(function (q) {
-            ready(q.data ? q.data.dados : null);
-          });
-        };
-        if (r.data.session) start(); else gate(start);
-      });
+      var start = function () {
+        nav(pagina);
+        if (pagina === 'docs') { ready(null); return; }
+        api('estado', undefined, '&pagina=' + pagina).then(function (q) { ready(q.dados); }).catch(function () { ready(null); });
+      };
+      api('eu').then(start).catch(function () { gate(start); });
     },
     /* Salva o estado inteiro da página. */
     save: function (pagina, dados) {
-      return sb.from('lolla_state').upsert({ pagina: pagina, dados: dados }, { onConflict: 'user_id,pagina' }).then(function (r) {
-        if (r.error) throw r.error;
-        return r;
-      });
+      return api('salvar', { pagina: pagina, dados: dados });
     }
   };
 })();
