@@ -1,6 +1,7 @@
 <?php
 /* Lolla 2027: API do site. Login por senha, estado das páginas e documentos. */
 declare(strict_types=1);
+$HTTPS = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -10,14 +11,14 @@ if (!is_file($CFG)) { http_response_code(503); echo json_encode(['erro' => 'setu
 $cfg = require $CFG;
 
 session_name('lolla');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $GLOBALS['HTTPS'], 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 /* "Lembrar este aparelho": cookie assinado que vale 1 ano. Trocar a senha invalida todos. */
 const LEMBRA = 'lolla_lembra';
 function lembra_assina(array $cfg, string $exp): string { return hash_hmac('sha256', 'lembra|' . $exp, $cfg['senha_hash']); }
 function lembra_set(array $cfg, int $exp): void {
-  setcookie(LEMBRA, $exp ? $exp . '.' . lembra_assina($cfg, (string)$exp) : '', ['expires' => $exp ?: 1, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+  setcookie(LEMBRA, $exp ? $exp . '.' . lembra_assina($cfg, (string)$exp) : '', ['expires' => $exp ?: 1, 'path' => '/', 'secure' => $GLOBALS['HTTPS'], 'httponly' => true, 'samesite' => 'Lax']);
 }
 if (empty($_SESSION['ok']) && !empty($_COOKIE[LEMBRA])) {
   [$exp, $sig] = array_pad(explode('.', (string)$_COOKIE[LEMBRA], 2), 2, '');
