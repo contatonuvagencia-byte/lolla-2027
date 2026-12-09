@@ -1,5 +1,8 @@
 Options -Indexes
 DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+</IfModule>
 RedirectMatch 404 /\.git
 RedirectMatch 404 /privado/
 <IfModule mod_headers.c>
